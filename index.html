@@ -1,15 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Eldritch Horror Card Clerk+</title>
+		<title>엘드리치 호러 카드 클럭+</title>
 		<link rel="stylesheet" href="css/index.css" />
 		<link rel="stylesheet" href="css/logic-operator.css" />
 		<link rel="stylesheet" href="css/mythos-grid.css" />
 		<link rel="stylesheet" href="libraries/Dragula/dragula.min.css" />
 		<!-- Data -->
 		<script src="js/global_variables.js"></script>
+		<script src="js/i18n_kr.js"></script>
+		<script src="js/i18n.js"></script>
 		<script src="js/data_expansion.js"></script>
 		<script src="js/data_mythos.js"></script>
 		<script src="js/data_artifact.js"></script>
@@ -28,157 +30,158 @@
 		<script src="js/session.js"></script>
 	</head>
 	<body>
-		<h1>ELDRITCH&nbsp;HORROR CARD&nbsp;CLERK+</h1>
+		<h1 data-i18n="Eldritch Horror Card Clerk+">엘드리치 호러 카드 클럭+</h1>
 
 		<div id="startView" class="view start-view">
-			<button id="loadGameButton" type="button" onclick="loadGame()">Load Last Session</button>
-			<button id="newGameButton" type="button" onclick="startNewGame()">New Game</button>
-			<div>Your progress is automatically saved as you interact with the website.</div>
+			<button id="loadGameButton" type="button" onclick="loadGame()" data-i18n="Load Last Session">이전 세션 불러오기</button>
+			<button id="newGameButton" type="button" onclick="startNewGame()" data-i18n="New Game">새 게임</button>
+			<div data-i18n="Your progress is automatically saved as you interact with the website.">진행 상황은 웹사이트를 사용하는 동안 자동으로 저장됩니다.</div>
 			<div id="expansions" class="expansions"></div>
 		</div>
 		<div id="mainView" class="view">
 			<fieldset class="deck-visibility">
-				<div class="section__name">Toggle Deck Visibility</div>
+				<div class="section__name" data-i18n="Toggle Deck Visibility">덱 표시 설정</div>
 				<div class="section__decks"></div>
 			</fieldset>
 
 			<fieldset class="deck mythos-composition">
-				<div class="deck__name">Mythos Deck Composition</div>
-				<label for="ancientOne">Preset: </label>
-				<select name="ancientOne" onchange="settingPreset(event)"></select>
+				<div class="deck__name" data-i18n="Mythos Deck Composition">신화 덱 구성</div>
+				<label for="ancientOne" data-i18n="Preset:">프리셋:</label>
+				<select id="ancientOne" name="ancientOne" onchange="settingPreset(event)"></select>
 				<br />
 				<label>
-					<input type="checkbox" class="toggle-advance-composition" onclick="toggleMythosGrid(this.checked)" />Use Advanced Composition Mode
+					<input type="checkbox" class="toggle-advance-composition" onclick="toggleMythosGrid(this.checked)" />
+					<span data-i18n="Use Advanced Composition Mode">고급 구성 모드 사용</span>
 				</label>
 				<form class="mythos-grid-form">
 					<div class="mythos-grid mythos-grid-simple">
-						<div class="mythos-stage">Starting Rumor:</div>
+						<div class="mythos-stage" data-i18n="Starting Rumor:">시작 소문:</div>
 						<div></div>
 						<div></div>
 						<input type="number" min="0" class="mythos-blue" data-stage="0" data-color="blue" />
-						<div class="mythos-stage">Stage I:</div>
+						<div class="mythos-stage" data-i18n="Stage I:">1단계:</div>
 						<input type="number" min="0" class="mythos-green" data-stage="1" data-color="green" />
 						<input type="number" min="0" class="mythos-yellow" data-stage="1" data-color="yellow" />
 						<input type="number" min="0" class="mythos-blue" data-stage="1" data-color="blue" />
-						<div class="mythos-stage">Stage II:</div>
+						<div class="mythos-stage" data-i18n="Stage II:">2단계:</div>
 						<input type="number" min="0" class="mythos-green" data-stage="2" data-color="green" />
 						<input type="number" min="0" class="mythos-yellow" data-stage="2" data-color="yellow" />
 						<input type="number" min="0" class="mythos-blue" data-stage="2" data-color="blue" />
-						<div class="mythos-stage">Stage III:</div>
+						<div class="mythos-stage" data-i18n="Stage III:">3단계:</div>
 						<input type="number" min="0" class="mythos-green" data-stage="3" data-color="green" />
 						<input type="number" min="0" class="mythos-yellow" data-stage="3" data-color="yellow" />
 						<input type="number" min="0" class="mythos-blue" data-stage="3" data-color="blue" />
 					</div>
 					<div class="mythos-grid mythos-grid-advanced">
-						<div class="mythos-stage">Starting Rumor Easy:</div>
+						<div class="mythos-stage" data-i18n="Starting Rumor Easy:">시작 소문 (쉬움):</div>
 						<div></div>
 						<div></div>
 						<input type="number" min="0" class="mythos-blue" data-stage="0" data-color="blue" data-difficulty="easy" />
-						<div class="mythos-stage">Starting Rumor Normal:</div>
+						<div class="mythos-stage" data-i18n="Starting Rumor Normal:">시작 소문 (보통):</div>
 						<div></div>
 						<div></div>
 						<input type="number" min="0" class="mythos-blue" data-stage="0" data-color="blue" data-difficulty="normal" />
-						<div class="mythos-stage">Starting Rumor Hard:</div>
+						<div class="mythos-stage" data-i18n="Starting Rumor Hard:">시작 소문 (어려움):</div>
 						<div></div>
 						<div></div>
 						<input type="number" min="0" class="mythos-blue" data-stage="0" data-color="blue" data-difficulty="hard" />
-						<div class="mythos-stage new-stage">Stage I Easy:</div>
+						<div class="mythos-stage new-stage" data-i18n="Stage I Easy:">1단계 (쉬움):</div>
 						<input type="number" min="0" class="mythos-green new-stage" data-stage="1" data-color="green" data-difficulty="easy" />
 						<input type="number" min="0" class="mythos-yellow new-stage" data-stage="1" data-color="yellow" data-difficulty="easy" />
 						<input type="number" min="0" class="mythos-blue new-stage" data-stage="1" data-color="blue" data-difficulty="easy" />
-						<div class="mythos-stage" data-stage="1">Stage I Normal:</div>
+						<div class="mythos-stage" data-stage="1" data-i18n="Stage I Normal:">1단계 (보통):</div>
 						<input type="number" min="0" class="mythos-green" data-stage="1" data-color="green" data-difficulty="normal" />
 						<input type="number" min="0" class="mythos-yellow" data-stage="1" data-color="yellow" data-difficulty="normal" />
 						<input type="number" min="0" class="mythos-blue" data-stage="1" data-color="blue" data-difficulty="normal" />
-						<div class="mythos-stage" data-stage="1">Stage I Hard:</div>
+						<div class="mythos-stage" data-stage="1" data-i18n="Stage I Hard:">1단계 (어려움):</div>
 						<input type="number" min="0" class="mythos-green" data-stage="1" data-color="green" data-difficulty="hard" />
 						<input type="number" min="0" class="mythos-yellow" data-stage="1" data-color="yellow" data-difficulty="hard" />
 						<input type="number" min="0" class="mythos-blue" data-stage="1" data-color="blue" data-difficulty="hard" />
-						<div class="mythos-stage new-stage">Stage II Easy:</div>
+						<div class="mythos-stage new-stage" data-i18n="Stage II Easy:">2단계 (쉬움):</div>
 						<input type="number" min="0" class="mythos-green new-stage" data-stage="2" data-color="green" data-difficulty="easy" />
 						<input type="number" min="0" class="mythos-yellow new-stage" data-stage="2" data-color="yellow" data-difficulty="easy" />
 						<input type="number" min="0" class="mythos-blue new-stage" data-stage="2" data-color="blue" data-difficulty="easy" />
-						<div class="mythos-stage" data-stage="2">Stage II Normal:</div>
+						<div class="mythos-stage" data-stage="2" data-i18n="Stage II Normal:">2단계 (보통):</div>
 						<input type="number" min="0" class="mythos-green" data-stage="2" data-color="green" data-difficulty="normal" />
 						<input type="number" min="0" class="mythos-yellow" data-stage="2" data-color="yellow" data-difficulty="normal" />
 						<input type="number" min="0" class="mythos-blue" data-stage="2" data-color="blue" data-difficulty="normal" />
-						<div class="mythos-stage" data-stage="2">Stage II Hard:</div>
+						<div class="mythos-stage" data-stage="2" data-i18n="Stage II Hard:">2단계 (어려움):</div>
 						<input type="number" min="0" class="mythos-green" data-stage="2" data-color="green" data-difficulty="hard" />
 						<input type="number" min="0" class="mythos-yellow" data-stage="2" data-color="yellow" data-difficulty="hard" />
 						<input type="number" min="0" class="mythos-blue" data-stage="2" data-color="blue" data-difficulty="hard" />
-						<div class="mythos-stage new-stage">Stage III Easy:</div>
+						<div class="mythos-stage new-stage" data-i18n="Stage III Easy:">3단계 (쉬움):</div>
 						<input type="number" min="0" class="mythos-green new-stage" data-stage="3" data-color="green" data-difficulty="easy" />
 						<input type="number" min="0" class="mythos-yellow new-stage" data-stage="3" data-color="yellow" data-difficulty="easy" />
 						<input type="number" min="0" class="mythos-blue new-stage" data-stage="3" data-color="blue" data-difficulty="easy" />
-						<div class="mythos-stage" data-stage="3">Stage III Normal:</div>
+						<div class="mythos-stage" data-stage="3" data-i18n="Stage III Normal:">3단계 (보통):</div>
 						<input type="number" min="0" class="mythos-green" data-stage="3" data-color="green" data-difficulty="normal" />
 						<input type="number" min="0" class="mythos-yellow" data-stage="3" data-color="yellow" data-difficulty="normal" />
 						<input type="number" min="0" class="mythos-blue" data-stage="3" data-color="blue" data-difficulty="normal" />
-						<div class="mythos-stage" data-stage="3">Stage III Hard:</div>
+						<div class="mythos-stage" data-stage="3" data-i18n="Stage III Hard:">3단계 (어려움):</div>
 						<input type="number" min="0" class="mythos-green" data-stage="3" data-color="green" data-difficulty="hard" />
 						<input type="number" min="0" class="mythos-yellow" data-stage="3" data-color="yellow" data-difficulty="hard" />
 						<input type="number" min="0" class="mythos-blue" data-stage="3" data-color="blue" data-difficulty="hard" />
 					</div>
-					<button type="button" onclick="buildMythosDeck()">Build Mythos Deck</button>
-					<button type="reset">Reset</button>
+					<button type="button" onclick="buildMythosDeck()" data-i18n="Build Mythos Deck">신화 덱 생성</button>
+					<button type="reset" data-i18n="Reset">초기화</button>
 				</form>
 				<div class="mythos-error"></div>
 			</fieldset>
 
 			<form class="deck mythos" name="Mythos">
 				<fieldset>
-					<div class="deck__name">Mythos</div>
-					Deck count: <span class="deck__count">0</span>.
+					<div class="deck__name" data-i18n-deck="Mythos">신화</div>
+					<span data-i18n="Deck count:">남은 카드 수:</span> <span class="deck__count">0</span>
 					<br />
-					<button type="button" onclick="drawMythosCard()">Draw</button>
-					<button type="button" onclick="shuffleMythosDeckAsync()">Shuffle</button>
-					<button type="button" onclick="toggleMythosHistory()">Toggle History</button>
-					<button type="button" onclick="toggleMythosDrawFromBox()">Toggle Drawing from the Box</button>
+					<button type="button" onclick="drawMythosCard()" data-i18n="Draw">뽑기</button>
+					<button type="button" onclick="shuffleMythosDeckAsync()" data-i18n="Shuffle">섞기</button>
+					<button type="button" onclick="toggleMythosHistory()" data-i18n="Toggle History">기록 보기</button>
+					<button type="button" onclick="toggleMythosDrawFromBox()" data-i18n="Toggle Drawing from the Box">박스에서 뽑기</button>
 
 					<fieldset class="mythos-box" style="display: none">
-						<legend>Drawing from the Box</legend>
+						<legend data-i18n="Drawing from the Box">박스에서 뽑기</legend>
 						<div class="traits">
 							<label class="trait">
 								<input type="checkbox" name="traits" class="trait__value" value="Green" />
-								<span class="trait__name">Green</span>
+								<span class="trait__name" data-i18n-trait="Green">녹색</span>
 							</label>
 							<label class="trait">
 								<input type="checkbox" name="traits" class="trait__value" value="Yellow" />
-								<span class="trait__name">Yellow</span>
+								<span class="trait__name" data-i18n-trait="Yellow">황색</span>
 							</label>
 							<label class="trait">
 								<input type="checkbox" name="traits" class="trait__value" value="Blue" />
-								<span class="trait__name">Blue</span>
+								<span class="trait__name" data-i18n-trait="Blue">청색</span>
 							</label>
 							<label class="trait">
 								<input type="checkbox" name="traits" class="trait__value" value="Easy" />
-								<span class="trait__name">Easy</span>
+								<span class="trait__name" data-i18n-trait="Easy">쉬움</span>
 							</label>
 							<label class="trait">
 								<input type="checkbox" name="traits" class="trait__value" value="Normal" />
-								<span class="trait__name">Normal</span>
+								<span class="trait__name" data-i18n-trait="Normal">보통</span>
 							</label>
 							<label class="trait">
 								<input type="checkbox" name="traits" class="trait__value" value="Hard" />
-								<span class="trait__name">Hard</span>
+								<span class="trait__name" data-i18n-trait="Hard">어려움</span>
 							</label>
 						</div>
-						<button type="button" onclick="drawBoxMythosCard()">Draw from the Box</button>
+						<button type="button" onclick="drawBoxMythosCard()" data-i18n="Draw from the Box">박스에서 1장 뽑기</button>
 						<div class="box-drawn" style="display: none">
-							<div class="card box-card" onclick="revealBoxMythos()">Click to reveal</div>
-							<button type="button" onclick="discardBoxMythos()">Discard</button>
-							<button type="button" onclick="shuffleBoxMythosToDeckAsync()">Shuffle into the Mythos deck</button>
+							<div class="card box-card" onclick="revealBoxMythos()" data-i18n="Click to reveal">클릭하여 확인</div>
+							<button type="button" onclick="discardBoxMythos()" data-i18n="Discard">버리기</button>
+							<button type="button" onclick="shuffleBoxMythosToDeckAsync()" data-i18n="Shuffle into the Mythos deck">신화 덱에 넣고 섞기</button>
 						</div>
 					</fieldset>
 
 					<div class="last-drawn-card">
-						Last drawn:
-						<div class="no-newest-card">Unable to draw.</div>
+						<span data-i18n="Last drawn:">최근 뽑은 카드:</span>
+						<div class="no-newest-card" data-i18n="Unable to draw.">뽑을 수 있는 카드가 없습니다.</div>
 						<div class="newest-card"></div>
 					</div>
 
 					<div class="drawn-cards" style="display: none">
-						History (from last drawn to first):
+						<span data-i18n="History (from last drawn to first):">뽑은 기록 (최신순):</span>
 						<div class="history"></div>
 					</div>
 				</fieldset>
@@ -186,23 +189,20 @@
 
 			<div id="decks" class="decks"></div>
 
-			<button id="back" class="back-button" type="button" onclick="backToMainView()">Back</button>
+			<button id="back" class="back-button" type="button" onclick="backToMainView()" data-i18n="Back">뒤로</button>
 		</div>
 
 		<footer>
-			<a href="https://boardgamegeek.com/boardgame/146021/eldritch-horror">Eldritch Horror</a>
-			is a tabletop board game published by
-			<a href="https://www.fantasyflightgames.com/en/products/eldritch-horror/">Fantasy Flight Games,</a>
-			who owns all Copyright to the material.
+			<a href="https://boardgamegeek.com/boardgame/146021/eldritch-horror">Eldritch Horror(엘드리치 호러)</a>는
+			<a href="https://www.fantasyflightgames.com/en/products/eldritch-horror/">Fantasy Flight Games</a>에서 출판한 보드게임이며, 모든 자료의 저작권은 원저작권자에게 있습니다.
 			<br />
-			This website is based on
-			<a href="https://boardgamegeek.com/thread/1730002/eldritch-horror-card-clerk">Eldritch Horror Card Clerk</a>
-			by Magnus Rydin.
+			이 웹사이트는 Magnus Rydin의
+			<a href="https://boardgamegeek.com/thread/1730002/eldritch-horror-card-clerk">Eldritch Horror Card Clerk</a> 및
+			<a href="https://github.com/metapone/eldritch-horror-card-clerk-plus">Eldritch Horror Card Clerk+</a>를 기반으로 한국어화했습니다.
 			<br />
-			Have an issue or a feature idea? Log a ticket on GitHub
-			<a href="https://github.com/metapone/eldritch-horror-card-clerk-plus/issues">here</a>
-			or made a comment on BoardGameGeek
-			<a href="https://boardgamegeek.com/thread/3186841/eh-card-clerk-plus-website">here</a>.
+			원본 프로젝트 이슈 제보는
+			<a href="https://github.com/metapone/eldritch-horror-card-clerk-plus/issues">GitHub</a> 또는
+			<a href="https://boardgamegeek.com/thread/3186841/eh-card-clerk-plus-website">BoardGameGeek</a>에서 확인할 수 있습니다.
 		</footer>
 
 		<!-- Templates -->
@@ -219,57 +219,63 @@
 				<fieldset>
 					<div><span class="deck__name"></span><span class="deck__subtitle"></span></div>
 					<input type="hidden" name="deckIndex" class="deck__index" />
-					Deck count: <span class="deck__count"></span>.
+					<span data-i18n="Deck count:">남은 카드 수:</span> <span class="deck__count"></span>
 					<br />
-					<button type="submit" class="draw">Draw</button>
-					<button type="button" class="shuffle">Shuffle</button>
-					<button type="button" class="toggle-name-filter">Toggle Name Filter</button>
-					<button type="button" class="toggle-trait-filter">Toggle Trait Filter</button>
-					<button type="button" class="toggle-cost-filter">Toggle Cost Filter</button>
-					<button type="button" class="toggle-history">Toggle History</button>
-					<button type="button" class="toggle-rearrange-top">Toggle Darrell's Action</button>
+					<button type="submit" class="draw" data-i18n="Draw">뽑기</button>
+					<button type="button" class="shuffle" data-i18n="Shuffle">섞기</button>
+					<button type="button" class="toggle-name-filter" data-i18n="Toggle Name Filter">이름 필터</button>
+					<button type="button" class="toggle-trait-filter" data-i18n="Toggle Trait Filter">특성 필터</button>
+					<button type="button" class="toggle-cost-filter" data-i18n="Toggle Cost Filter">비용 필터</button>
+					<button type="button" class="toggle-history" data-i18n="Toggle History">기록 보기</button>
+					<button type="button" class="toggle-rearrange-top" data-i18n="Toggle Darrell's Action">대럴의 행동 (상단 재배열)</button>
 
 					<fieldset class="rearrange-top" style="display: none">
-						<legend>Rearrange Top Cards</legend>
-						Drag to reorder. Topmost card of the deck is at the top of the list.
+						<legend data-i18n="Rearrange Top Cards">덱 맨 위 카드 재배열</legend>
+						<span data-i18n="Drag to reorder. Topmost card of the deck is at the top of the list.">드래그하여 순서를 바꾸세요. 목록 맨 위가 덱의 가장 위 카드입니다.</span>
 						<div class="top-cards"></div>
-						<button type="button" class="rearrange-top-cards">Return cards to the deck</button>
+						<button type="button" class="rearrange-top-cards" data-i18n="Return cards to the deck">덱으로 되돌리기</button>
 					</fieldset>
 
 					<div class="name-filter" style="display: none">
 						<div>
-							Name Included:
+							<span data-i18n="Name Included:">포함할 이름:</span>
 							<input name="nameFilter" class="name-filter__input" />
 						</div>
 						<div class="name-filter-excluded">
-							Name Excluded:
+							<span data-i18n="Name Excluded:">제외할 이름:</span>
 							<div class="name-filter-excluded__rows"></div>
-							<button type="button" class="name-filter-excluded__add">Add Row</button>
+							<button type="button" class="name-filter-excluded__add" data-i18n="Add Row">행 추가</button>
 						</div>
 						<datalist class="name-filter__suggestion"></datalist>
 					</div>
 
 					<div class="trait-filter" style="display: none">
 						<div class="logic-operator-wrapper">
-							Logic Operator:
+							<span data-i18n="Logic Operator:">조건 방식:</span>
 							<label class="logic-operator">
 								<input type="checkbox" name="isOr" />
-								<div data-unchecked="AND" data-checked="OR" class="logic-operator__switch"></div>
+								<div
+									data-unchecked="모두 일치 (AND)"
+									data-checked="하나 이상 (OR)"
+									data-i18n-unchecked="AND"
+									data-i18n-checked="OR"
+									class="logic-operator__switch"
+								></div>
 							</label>
 						</div>
 						<div class="traits"></div>
 					</div>
 
-					<div class="cost-filter" style="display: none">Cost: <span class="costs"></span></div>
+					<div class="cost-filter" style="display: none"><span data-i18n="Cost:">비용:</span> <span class="costs"></span></div>
 
 					<div class="last-drawn-card">
-						Last drawn:
-						<div class="no-newest-card">Unable to draw.</div>
+						<span data-i18n="Last drawn:">최근 뽑은 카드:</span>
+						<div class="no-newest-card" data-i18n="Unable to draw.">뽑을 수 있는 카드가 없습니다.</div>
 						<div class="newest-card"></div>
 					</div>
 
 					<div class="drawn-cards" style="display: none">
-						History (from last drawn to first):
+						<span data-i18n="History (from last drawn to first):">뽑은 기록 (최신순):</span>
 						<div class="history"></div>
 					</div>
 				</fieldset>
@@ -323,7 +329,7 @@
 			<div class="name-filter-excluded__row">
 				<input type="checkbox" class="name-filter__checkbox" checked switch />
 				<input name="nameFilterExcluded" class="name-filter__input name-filter__input--inverted" />
-				<button type="button" class="name-filter-excluded__remove">Delete Row</button>
+				<button type="button" class="name-filter-excluded__remove" data-i18n="Delete Row">삭제</button>
 			</div>
 		</template>
 

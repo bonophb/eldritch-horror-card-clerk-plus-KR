@@ -29,8 +29,8 @@
 body,
 button,
 select {
-	font-family: "TeX Gyre Termes", "Times New Roman", serif;
-	font-size: 18px;
+	font-family: "TeX Gyre Termes", "Noto Serif KR", "NanumMyeongjo", "Batang", "바탕", "AppleMyungjo", "Times New Roman", serif;
+	font-size: 17px;
 	color: black;
 	max-width: 800px;
 	margin: auto;
@@ -41,18 +41,19 @@ button,
 select {
 	background-color: #eae3d3;
 	border: 2px black outset;
-	padding: 2px 5px;
+	padding: 3px 7px;
 	font-variant-caps: small-caps;
 	margin-bottom: 5px;
+	cursor: pointer;
 }
 
 h1 {
-	font-family: "Birmingham";
-	font-weight: 400;
-	font-size: 35px;
+	font-family: "Birmingham", "Noto Serif KR", "NanumMyeongjo", "Batang", "바탕", "AppleMyungjo", serif;
+	font-weight: 600;
+	font-size: 32px;
 	text-align: center;
 	margin-bottom: 20px;
-	line-height: 50px;
+	line-height: 46px;
 }
 
 .view {
@@ -67,9 +68,13 @@ h1 {
 .expansions {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
-	column-gap: 5px;
-	row-gap: 5px;
+	column-gap: 8px;
+	row-gap: 10px;
 	margin-top: 20px;
+}
+
+.expansion {
+	cursor: pointer;
 }
 
 .expansion__image {
@@ -78,9 +83,9 @@ h1 {
 
 .expansion__name,
 .name-filter__input {
-	font-family: "Ugly Qua";
+	font-family: "Ugly Qua", "Noto Serif KR", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
 	font-variant-caps: small-caps;
-	font-size: 16px;
+	font-size: 15px;
 }
 
 .name-filter > div + div {
@@ -110,6 +115,8 @@ footer {
 	margin-top: 30px;
 	margin-bottom: 20px;
 	color: gray;
+	font-size: 14px;
+	line-height: 1.6;
 }
 
 .back-button {
@@ -120,6 +127,7 @@ footer {
 
 .logic-operator-wrapper {
 	margin-top: 10px;
+	margin-bottom: 6px;
 }
 
 .last-drawn-card,
@@ -142,10 +150,14 @@ footer {
 	justify-content: space-between;
 	background-color: #eae3d3;
 	border: 2px #af814f solid;
-	padding: 2px 5px;
-	font-family: "Ugly Qua";
+	padding: 3px 6px;
+	font-family: "Ugly Qua", "Noto Serif KR", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
 	margin-top: -2px;
 	color: black;
+}
+
+.box-card {
+	cursor: pointer;
 }
 
 .last-drawn,
@@ -157,7 +169,7 @@ footer {
 }
 
 .card-history:not(.card-history--mythos) {
-	padding-right: 20px; /* same width as .card__shuffleIn, which Mythos deck doesn't have */
+	padding-right: 24px; /* same width as .card__shuffleIn, which Mythos deck doesn't have */
 }
 
 .last-drawn__name,
@@ -174,8 +186,10 @@ footer {
 	margin-left: 5px;
 	background-color: black;
 	color: white;
-	font-style: italic;
-	padding: 0px 5px;
+	font-style: normal;
+	font-size: 0.85em;
+	padding: 1px 6px;
+	border-radius: 2px;
 }
 
 .card__shuffleIn {
@@ -206,17 +220,25 @@ footer {
 	transform: rotate(-45deg);
 }
 
+.section__decks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 14px;
+}
+
 .trait,
 .deck-visibility-item {
 	white-space: nowrap;
+	cursor: pointer;
 }
 
 .trait__name,
 .cost__name,
+.deck-visibility-item__name,
 .deck-visibility-itemy__name {
 	font-variant-caps: small-caps;
-	font-style: italic;
-	font-size: 19px;
+	font-style: normal;
+	font-size: 17px;
 }
 
 .deck,
@@ -226,7 +248,8 @@ footer {
 
 .deck__name,
 .section__name {
-	font-size: 1.5em;
+	font-size: 1.4em;
+	font-weight: 700;
 	font-variant-caps: small-caps;
 	margin-bottom: 5px;
 }
@@ -281,6 +304,7 @@ footer {
 
 .yellow {
 	background-color: #e8b54b;
+	color: black;
 }
 
 .blue {

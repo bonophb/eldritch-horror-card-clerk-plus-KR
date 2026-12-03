@@ -87,8 +87,8 @@ function buildMythosDeck() {
 		deckCards = deckCards.concat(stageCards);
 	}
 
-	mythosDeck = new deck("Mythos", "", "", deckCards);
-	boxMythosDeck = new deck("Box", "", "", mythosToUse);
+	mythosDeck = new deck("Mythos", "", "mythos", deckCards);
+	boxMythosDeck = new deck("Box", "", "mythos", mythosToUse);
 	renderInitMythosDeck();
 	saveGame();
 }
@@ -114,7 +114,8 @@ function isEnoughMythosFetched(composition) {
 		const current = composition[i];
 
 		if (current.count != 0) {
-			setMythosError(`Not enough ${current.traits.join(" ")} Mythos card available to match composition.`);
+			const traitsLabel = current.traits.map((trait) => tTrait(trait)).join(" ");
+			setMythosError(tUI("Not enough {traits} Mythos card available to match composition.", { traits: traitsLabel }));
 			return false;
 		}
 	}
@@ -146,19 +147,21 @@ function renderMythosHistoryList() {
 	const badgeNode = document.createElement("span");
 	badgeNode.classList.add("badge");
 
-	mythosDeck.playedCards.toReversed().forEach((card) => {
-		const itemNode = cardTemplate.content.cloneNode(true);
-		const itemTraitsNode = itemNode.querySelector(".card__traits");
+	Array.from(mythosDeck.playedCards)
+		.reverse()
+		.forEach((card) => {
+			const itemNode = cardTemplate.content.cloneNode(true);
+			const itemTraitsNode = itemNode.querySelector(".card__traits");
 
-		itemNode.querySelector(".card__name").textContent = card.name;
-		Array.from(card.traits).forEach((trait) => {
-			const traitNode = badgeNode.cloneNode();
-			traitNode.classList.add(trait.toLowerCase());
-			traitNode.textContent = trait;
-			itemTraitsNode.appendChild(traitNode);
+			itemNode.querySelector(".card__name").textContent = tCard("mythos", card.name);
+			Array.from(card.traits).forEach((trait) => {
+				const traitNode = badgeNode.cloneNode();
+				traitNode.classList.add(trait.toLowerCase());
+				traitNode.textContent = tTrait(trait);
+				itemTraitsNode.appendChild(traitNode);
+			});
+			fragment.appendChild(itemNode);
 		});
-		fragment.appendChild(itemNode);
-	});
 	document.querySelector(".mythos .history").replaceChildren(fragment);
 }
 
@@ -168,7 +171,7 @@ function drawMythosCard() {
 	const noDrawnCardMessage = document.querySelector(".mythos .no-newest-card");
 
 	if (result.length == 1) {
-		renderDrawnCard(result[0], drawnCardPlaceholder, false, true);
+		renderDrawnCard(result[0], drawnCardPlaceholder, false, true, "mythos");
 		renderMythosDeck();
 
 		drawnCardPlaceholder.style.display = "block";
@@ -228,17 +231,17 @@ function loadPresetDropDown() {
 
 	const defaultOption = option.cloneNode();
 	defaultOption.value = 0;
-	defaultOption.text = "--Pick an Option--";
+	defaultOption.text = tUI("--Pick an Option--");
 	fragment.append(defaultOption);
 
 	ancientOneData
 		.filter((group) => expansions.includes(group.expansionID))
 		.flatMap((group) => group.cards)
-		.sort((a, b) => a.name.localeCompare(b.name))
+		.sort((a, b) => tAncientOne(a.name).localeCompare(tAncientOne(b.name), "ko"))
 		.forEach((ancientOne) => {
 			const ancientOneOption = option.cloneNode();
 			ancientOneOption.value = ancientOne.id;
-			ancientOneOption.text = ancientOne.name;
+			ancientOneOption.text = tAncientOne(ancientOne.name);
 			fragment.append(ancientOneOption);
 		});
 	document.querySelector("select[name='ancientOne']").replaceChildren(fragment);
@@ -285,25 +288,42 @@ function drawBoxMythosCard() {
 	const traits = formData.getAll("traits");
 	const result = boxMythosDeck.drawCards(1, traits);
 	const drawnCardPlaceholder = document.querySelector("form.mythos .box-card");
-	drawnCardPlaceholder.textContent = "Click to reveal";
-	drawnCardPlaceholder.setAttribute("realName", result[0].name);
-	drawnCardPlaceholder.setAttribute("cardId", result[0].id);
+
+	if (result.length === 0) {
+		drawnCardPlaceholder.textContent = tUI("Unable to draw.");
+		drawnCardPlaceholder.removeAttribute("realName");
+		drawnCardPlaceholder.removeAttribute("cardId");
+		toggleBoxMythosCard(true);
+		return;
+	}
+
+	drawnCardPlaceholder.textContent = tUI("Click to reveal");
+	drawnCardPlaceholder.setAttribute("realName", tCard("mythos", result[0].name));
+	drawnCardPlaceholder.setAttribute("cardId", String(result[0].id));
 	toggleBoxMythosCard(true);
 }
 
 function revealBoxMythos() {
 	const boxCardElement = document.querySelector("form.mythos .box-card");
-	boxCardElement.textContent = boxCardElement.getAttribute("realName");
+	const realName = boxCardElement.getAttribute("realName");
+	if (realName) {
+		boxCardElement.textContent = realName;
+	}
 }
 
 function discardBoxMythos() {
 	const boxCardElement = document.querySelector("form.mythos .box-card");
 	const boxCardId = boxCardElement.getAttribute("cardId");
-	const boxCard = boxMythosDeck.playedCards.splice(
-		boxMythosDeck.playedCards.findIndex((item) => item.id === boxCardId),
-		1
-	)[0];
-	mythosDeck.playedCards.push(boxCard);
+	if (!boxCardId) {
+		toggleBoxMythosCard(false);
+		return;
+	}
+	const cardIndex = boxMythosDeck.playedCards.findIndex((item) => String(item.id) === String(boxCardId));
+	if (cardIndex !== -1) {
+		const boxCard = boxMythosDeck.playedCards.splice(cardIndex, 1)[0];
+		mythosDeck.playedCards.push(boxCard);
+		saveGame();
+	}
 	toggleBoxMythosCard(false);
 	renderMythosHistoryList();
 }
@@ -311,11 +331,15 @@ function discardBoxMythos() {
 async function shuffleBoxMythosToDeckAsync() {
 	const boxCardElement = document.querySelector("form.mythos .box-card");
 	const boxCardId = boxCardElement.getAttribute("cardId");
-	const boxCard = boxMythosDeck.playedCards.splice(
-		boxMythosDeck.playedCards.findIndex((item) => item.id === boxCardId),
-		1
-	)[0];
-	mythosDeck.availableCards.push(boxCard);
+	if (!boxCardId) {
+		toggleBoxMythosCard(false);
+		return;
+	}
+	const cardIndex = boxMythosDeck.playedCards.findIndex((item) => String(item.id) === String(boxCardId));
+	if (cardIndex !== -1) {
+		const boxCard = boxMythosDeck.playedCards.splice(cardIndex, 1)[0];
+		mythosDeck.availableCards.push(boxCard);
+	}
 	toggleBoxMythosCard(false);
 	await shuffleMythosDeckAsync();
 }

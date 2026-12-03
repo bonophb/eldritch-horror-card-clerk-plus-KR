@@ -1,10 +1,10 @@
 
-
 .logic-operator {
-    display: inline-block;
-	width: 100px;
-	height: 31px;
-    vertical-align: bottom;
+	display: inline-block;
+	width: 240px;
+	height: 32px;
+	vertical-align: middle;
+	font-size: 14px;
 }
 
 .logic-operator__switch {
@@ -16,6 +16,7 @@
 	background-color: #eae3d3;
 	transition: all 0.5s ease;
 	border: 2px black outset;
+	box-sizing: border-box;
 }
 
 .logic-operator__switch:before,
@@ -27,20 +28,21 @@
 	align-items: center;
 	position: absolute;
 	justify-content: center;
+	white-space: nowrap;
 	transition: all 0.3s ease;
 }
 
 .logic-operator__switch:before {
 	background-color: #cc1e17;
-    color: white;
+	color: white;
 	left: 3px;
 	z-index: 10;
 	content: attr(data-unchecked);
 }
 
 .logic-operator__switch:after {
-	font-size: 0.7em;
-	right: 0;
+	font-size: 0.85em;
+	right: 3px;
 	content: attr(data-checked);
 	color: black;
 }
@@ -52,16 +54,17 @@
 /* When checked, swap place of before and after elements */
 
 .logic-operator input:checked + .logic-operator__switch {
-    background-color: #eae3d3;
+	background-color: #eae3d3;
 }
 
 .logic-operator input:checked + .logic-operator__switch:before {
-    left: 50%;
-    content: attr(data-checked);
+	left: 50%;
+	content: attr(data-checked);
 }
 
 .logic-operator input:checked + .logic-operator__switch:after {
-    left: 0;
-	font-size: 0.7em;
-    content: attr(data-unchecked);
+	left: 3px;
+	right: auto;
+	font-size: 0.85em;
+	content: attr(data-unchecked);
 }

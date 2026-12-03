@@ -20,7 +20,7 @@ function loadGame() {
 			return;
 		}
 
-		deckVisibility = savedItem.deckVisibility;
+		deckVisibility = savedItem.deckVisibility || {};
 		resetGlobalVariables();
 		loadExpansions(savedItem);
 		loadDecks(savedItem);
@@ -38,12 +38,20 @@ function loadGame() {
 
 function loadDecks(savedItem) {
 	savedItem.decks.forEach((item) => {
-		decks.push(new deck(item.name, item.subtitle, item.cssClass, item.availableCards, item.playedCards));
+		const meta = deckData.find((d) => d.name === item.name);
+		const canRearrangeTop = item.canRearrangeTop !== undefined ? item.canRearrangeTop : !!(meta && meta.canRearrangeTop);
+		decks.push(new deck(item.name, item.subtitle, item.cssClass, item.availableCards, item.playedCards, canRearrangeTop));
 	});
 
 	const savedMythos = savedItem.mythosDeck;
 	if (savedMythos) {
-		mythosDeck = new deck(savedMythos.name, savedMythos.subtitle, savedMythos.cssClass, savedMythos.availableCards, savedMythos.playedCards);
+		mythosDeck = new deck(
+			savedMythos.name,
+			savedMythos.subtitle,
+			savedMythos.cssClass || "mythos",
+			savedMythos.availableCards,
+			savedMythos.playedCards
+		);
 	}
 
 	const savedBoxMythos = savedItem.boxMythosDeck;
@@ -51,7 +59,7 @@ function loadDecks(savedItem) {
 		boxMythosDeck = new deck(
 			savedBoxMythos.name,
 			savedBoxMythos.subtitle,
-			savedBoxMythos.cssClass,
+			savedBoxMythos.cssClass || "mythos",
 			savedBoxMythos.availableCards,
 			savedBoxMythos.playedCards
 		);

@@ -43,6 +43,9 @@ function renderDeckPanels() {
 	const fragment = document.createDocumentFragment();
 	decks.forEach((deck, index) => {
 		const itemNode = deckTemplate.content.cloneNode(true);
+		applyStaticI18n(itemNode);
+
+		const deckKey = deck.cssClass || deck.name;
 		const countPlaceholder = itemNode.querySelector(".deck__count");
 		const traitPlaceholder = itemNode.querySelector(".traits");
 		const costPlaceholder = itemNode.querySelector(".costs");
@@ -58,15 +61,21 @@ function renderDeckPanels() {
 			drawCard(event);
 		});
 		itemNode.querySelector("form").setAttribute("deckIndex", index);
-		itemNode.querySelector(".deck__name").textContent = deck.name;
-		itemNode.querySelector(".deck__subtitle").textContent = deck.subtitle;
+		itemNode.querySelector(".deck__name").textContent = tDeckName(deck.name);
+		itemNode.querySelector(".deck__subtitle").textContent = tDeckSubtitle(deck.subtitle);
 		itemNode.querySelector(".deck__index").value = index;
 
 		setDeckCount(deck.availableCards.length, countPlaceholder);
-		renderNameFilter(deck.availableCards, nameFilterPlaceholder, index);
-		renderTraitList(Array.from(deck.traits).sort(), traitPlaceholder);
-		renderCostList(Array.from(deck.costs).sort(), costPlaceholder);
-		renderHistoryList(deck.playedCards, historyPlaceholder);
+		renderNameFilter(deck.availableCards, nameFilterPlaceholder, index, deckKey);
+		renderTraitList(
+			Array.from(deck.traits).sort((a, b) => tTrait(a).localeCompare(tTrait(b), "ko")),
+			traitPlaceholder
+		);
+		renderCostList(
+			Array.from(deck.costs).sort((a, b) => a - b),
+			costPlaceholder
+		);
+		renderHistoryList(deck.playedCards, historyPlaceholder, deckKey);
 
 		itemNode.querySelector(".shuffle").addEventListener("click", () => {
 			if (deck.canRearrangeTop) {
@@ -113,16 +122,18 @@ function setDeckCount(count, countPlaceholder) {
 	countPlaceholder.textContent = count;
 }
 
-function renderNameFilter(cards, nameFilterPlaceholder, id) {
+function renderNameFilter(cards, nameFilterPlaceholder, id, deckKey = "") {
 	const suggestionListName = `nameFilter${id}`;
 	const nameSuggestionPlaceholder = nameFilterPlaceholder.querySelector(".name-filter__suggestion");
 	nameSuggestionPlaceholder.setAttribute("id", suggestionListName);
 	const nameInputPlaceholder = nameFilterPlaceholder.querySelector(".name-filter__input");
 	nameInputPlaceholder.setAttribute("list", suggestionListName);
-	
-	const cardNames = cards.map((card) => card.name).sort();
+
+	const uniqueCardNames = Array.from(new Set(cards.map((card) => tCard(deckKey, card.name)))).sort((a, b) =>
+		a.localeCompare(b, "ko")
+	);
 	const fragment = document.createDocumentFragment();
-	cardNames.forEach((name) => fragment.appendChild(new Option(name)));
+	uniqueCardNames.forEach((name) => fragment.appendChild(new Option(name)));
 	nameSuggestionPlaceholder.replaceChildren(fragment);
 
 	const excludedRows = nameFilterPlaceholder.querySelector(".name-filter-excluded__rows");
@@ -134,13 +145,13 @@ function renderNameFilter(cards, nameFilterPlaceholder, id) {
 	function addExcludedRow(container) {
 		const template = document.getElementById("nameFilterExcludedRowTemplate");
 		const itemNode = template.content.cloneNode(true);
+		applyStaticI18n(itemNode);
 		itemNode.querySelector(".name-filter__input--inverted").setAttribute("list", suggestionListName);
 		itemNode.querySelector(".name-filter-excluded__remove").addEventListener("click", (e) => {
 			e.target.closest(".name-filter-excluded__row").remove();
 		});
 		itemNode.querySelector(".name-filter__checkbox").addEventListener("change", (e) => {
-			e.target.closest(".name-filter-excluded__row")
-				.querySelector(".name-filter__input--inverted").disabled = !e.target.checked;
+			e.target.closest(".name-filter-excluded__row").querySelector(".name-filter__input--inverted").disabled = !e.target.checked;
 		});
 		container.appendChild(itemNode);
 	}
@@ -152,7 +163,7 @@ function renderTraitList(traits, traitPlaceholder) {
 	traits.forEach((trait) => {
 		const itemNode = traitTemplate.content.cloneNode(true);
 		itemNode.querySelector(".trait__value").value = trait;
-		itemNode.querySelector(".trait__name").textContent = trait;
+		itemNode.querySelector(".trait__name").textContent = tTrait(trait);
 		fragment.appendChild(itemNode);
 	});
 	traitPlaceholder.replaceChildren(fragment);
@@ -170,7 +181,7 @@ function renderCostList(costs, costPlaceholder) {
 	costPlaceholder.replaceChildren(fragment);
 }
 
-function renderDrawnCard(card, drawnCardPlaceholder, sortTraits = true, addBadgeClass = false) {
+function renderDrawnCard(card, drawnCardPlaceholder, sortTraits = true, addBadgeClass = false, deckKey = "") {
 	const cardTemplate = document.getElementById("lastDrawnCardItemTemplate");
 	const itemNode = cardTemplate.content.cloneNode(true);
 	const itemTraitsNode = itemNode.querySelector(".last-drawn__traits");
@@ -178,10 +189,10 @@ function renderDrawnCard(card, drawnCardPlaceholder, sortTraits = true, addBadge
 	let traitList = Array.from(card.traits);
 
 	badgeNode.classList.add("badge");
-	itemNode.querySelector(".last-drawn__name").textContent = card.name;
+	itemNode.querySelector(".last-drawn__name").textContent = tCard(deckKey, card.name);
 
 	if (sortTraits) {
-		traitList = traitList.sort();
+		traitList = traitList.sort((a, b) => tTrait(a).localeCompare(tTrait(b), "ko"));
 	}
 
 	traitList.forEach((trait) => {
@@ -191,42 +202,45 @@ function renderDrawnCard(card, drawnCardPlaceholder, sortTraits = true, addBadge
 			traitNode.classList.add(trait.toLowerCase());
 		}
 
-		traitNode.textContent = trait;
+		traitNode.textContent = tTrait(trait);
 		itemTraitsNode.appendChild(traitNode);
 	});
 
 	drawnCardPlaceholder.replaceChildren(itemNode);
 }
 
-function renderHistoryList(cardLists, historyPlaceholder) {
+function renderHistoryList(cardLists, historyPlaceholder, deckKey = "") {
 	const cardTemplate = document.getElementById("historyItemTemplate");
 	const fragment = document.createDocumentFragment();
 	const form = historyPlaceholder.closest("form");
 	const deckIndex = form.querySelector(".deck__index").value;
+	const resolvedDeckKey = deckKey || (decks[deckIndex] ? decks[deckIndex].cssClass || decks[deckIndex].name : "");
 	const badgeNode = document.createElement("span");
 	badgeNode.classList.add("badge");
 
-	Array.from(cardLists).reverse().forEach((card, index) => {
-		const shuffleInData = {
-			cardIndex: cardLists.length - 1 - index, // Because card list is reversed beforehand
-			deckID: deckIndex,
-			formName: form.name,
-		};
-		const itemNode = cardTemplate.content.cloneNode(true);
-		itemNode.querySelector(".card__name").textContent = card.name;
+	Array.from(cardLists)
+		.reverse()
+		.forEach((card, index) => {
+			const shuffleInData = {
+				cardIndex: cardLists.length - 1 - index, // Because card list is reversed beforehand
+				deckID: deckIndex,
+				formName: form.name,
+			};
+			const itemNode = cardTemplate.content.cloneNode(true);
+			itemNode.querySelector(".card__name").textContent = tCard(resolvedDeckKey, card.name);
 
-		const itemTraitsNode = itemNode.querySelector(".card__traits");
-		Array.from(card.traits)
-			.sort()
-			.forEach((trait) => {
-				const traitNode = badgeNode.cloneNode();
-				traitNode.textContent = trait;
-				itemTraitsNode.appendChild(traitNode);
-			});
+			const itemTraitsNode = itemNode.querySelector(".card__traits");
+			Array.from(card.traits)
+				.sort((a, b) => tTrait(a).localeCompare(tTrait(b), "ko"))
+				.forEach((trait) => {
+					const traitNode = badgeNode.cloneNode();
+					traitNode.textContent = tTrait(trait);
+					itemTraitsNode.appendChild(traitNode);
+				});
 
-		itemNode.querySelector(".card__shuffleIn").addEventListener("click", shuffleIn.bind(shuffleInData)); // Assign shuffleInData to "this"
-		fragment.appendChild(itemNode);
-	});
+			itemNode.querySelector(".card__shuffleIn").addEventListener("click", shuffleIn.bind(shuffleInData)); // Assign shuffleInData to "this"
+			fragment.appendChild(itemNode);
+		});
 	historyPlaceholder.replaceChildren(fragment);
 }
 
@@ -236,11 +250,11 @@ function shuffleIn() {
 	deck.returnCardsToBottom([data.cardIndex]);
 	deck.shuffle();
 
-	const form = document.querySelector(`form[name='${data.formName}']`);
+	const form = document.querySelector(`form[deckIndex='${data.deckID}']`) || document.querySelector(`form[name='${data.formName}']`);
 	const historyPlaceholder = form.querySelector(".history");
 	const countPlaceholder = form.querySelector(".deck__count");
 	setDeckCount(deck.availableCards.length, countPlaceholder);
-	renderHistoryList(deck.playedCards, historyPlaceholder);
+	renderHistoryList(deck.playedCards, historyPlaceholder, deck.cssClass || deck.name);
 }
 
 async function shuffleDeckAsync(deckIndex, countPlaceholder) {
@@ -257,15 +271,14 @@ function drawCard(event) {
 	const form = event.target;
 	const formData = new FormData(form);
 	const deck = decks[formData.get("deckIndex")];
+	const deckKey = deck.cssClass || deck.name;
 
 	const isNameFilterVisible = form.querySelector(".name-filter").style.display != "none";
 	let nameFilter = null;
 	let nameFiltersExcluded = null;
 	if (isNameFilterVisible) {
 		nameFilter = formData.get("nameFilter");
-		nameFiltersExcluded = formData
-			.getAll("nameFilterExcluded")
-			.filter((s) => s.length > 0);
+		nameFiltersExcluded = formData.getAll("nameFilterExcluded").filter((s) => s.length > 0);
 	}
 	const traits = form.querySelector(".trait-filter").style.display == "none" ? null : formData.getAll("traits");
 	const costs = form.querySelector(".cost-filter").style.display == "none" ? null : formData.getAll("costs");
@@ -279,8 +292,8 @@ function drawCard(event) {
 		const historyPlaceholder = form.querySelector(".history");
 		const countPlaceholder = form.querySelector(".deck__count");
 		setDeckCount(deck.availableCards.length, countPlaceholder);
-		renderDrawnCard(result[0], drawnCardPlaceholder);
-		renderHistoryList(deck.playedCards, historyPlaceholder);
+		renderDrawnCard(result[0], drawnCardPlaceholder, true, false, deckKey);
+		renderHistoryList(deck.playedCards, historyPlaceholder, deckKey);
 
 		drawnCardPlaceholder.style.display = "block";
 		noDrawnCardMessage.style.display = "none";
@@ -314,13 +327,13 @@ function toggleSectionByClassName() {
 function renderDeckVisibilityPanel() {
 	const deckVisibiltyPlaceholder = document.getElementsByClassName("section__decks")[0];
 	const fragment = document.createDocumentFragment();
-	const deckList = [{ name: "Mythos", value: -1 }]; // Use -1 for Mythos since it's not included in the decks variable
+	const deckList = [{ name: tDeckName("Mythos"), value: -1 }]; // Use -1 for Mythos since it's not included in the decks variable
 
 	decks.forEach((deck, index) => {
-		deckList.push({ name: deck.name, value: index });
+		deckList.push({ name: tDeckName(deck.name), value: index });
 	});
 	deckList
-		.sort((a, b) => a.name.localeCompare(b.name))
+		.sort((a, b) => a.name.localeCompare(b.name, "ko"))
 		.forEach((deck) => {
 			fragment.appendChild(createDeckVisibilityItem(deck.name, deck.value));
 		});

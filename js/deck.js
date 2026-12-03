@@ -27,14 +27,17 @@ class deck {
 		const drawnCards = [];
 		const searchString = !nameFilter ? "" : nameFilter.trim().toLowerCase();
 		const excludedStrings = !nameFiltersExcluded ? [] : nameFiltersExcluded.map((s) => s.trim().toLowerCase());
+		const deckKey = this.cssClass || this.name;
 		let filteredCardIndexes = [];
 
 		for (let i = 0; i < this.availableCards.length; i++) {
 			const card = this.availableCards[i];
-			const cardNameLowerCase = card.name.toLowerCase();
+			const cardNameEnLower = card.name.toLowerCase();
+			const cardNameKrLower = tCard(deckKey, card.name).toLowerCase();
+			const matchesName = (term) => cardNameKrLower.includes(term) || cardNameEnLower.includes(term);
 
-			if (searchString.length > 0 && !cardNameLowerCase.includes(searchString)) continue;
-			if (excludedStrings.length > 0 && excludedStrings.some((str) => cardNameLowerCase.includes(str))) continue;
+			if (searchString.length > 0 && !matchesName(searchString)) continue;
+			if (excludedStrings.length > 0 && excludedStrings.some((str) => matchesName(str))) continue;
 
 			if (!!traitsFilter && traitsFilter.length > 0) {
 				if (isOr) {
