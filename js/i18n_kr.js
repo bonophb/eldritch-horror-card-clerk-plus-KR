@@ -1,14 +1,14 @@
 // 자동 생성 파일 - 직접 수정하거나 tools/update_glossary.py로 용어집에서 다시 생성하세요.
-// 생성 시각: 2026-12-09 01:10:53
+// 생성 시각: 2026-12-09 01:22:22
 // 원본: 엘드리치 호러 Card Clerk+ 번역 용어집.xlsx
-// 총 항목: 863개 (확정 번역 적용: 66개)
+// 총 항목: 863개 (확정 번역 적용: 77개)
 
 const I18N_KR = {
   "meta": {
-    "generatedAt": "2026-12-09 01:10:53",
+    "generatedAt": "2026-12-09 01:22:22",
     "source": "엘드리치 호러 Card Clerk+ 번역 용어집.xlsx",
     "totalEntries": 863,
-    "confirmedCount": 66
+    "confirmedCount": 77
   },
   "ui": {
     "Eldritch Horror Card Clerk+": "엘드리치 호러 카드 클럭+",
@@ -130,15 +130,15 @@ const I18N_KR = {
     "Tome": "서적",
     "Trinket": "장신구",
     "Weapon": "무기",
-    "Bane": "재앙",
-    "Boon": "축복",
+    "Bane": "손실",
+    "Boon": "이득",
     "Common": "일반",
     "Deal": "거래",
-    "Exposure": "동상",
-    "Illness": "질병",
+    "Exposure": "환경노출",
+    "Illness": "질환",
     "Injury": "부상",
-    "Madness": "광기",
-    "Pursuit": "추적",
+    "Madness": "정신이상",
+    "Pursuit": "추격",
     "Restriction": "제약",
     "Talent": "재능",
     "Glamour": "환혹",
